@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<title>Budget</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjI4IiBmaWxsPSIjMEExODNFIi8+PHRleHQgeD0iNjAiIHk9Ijc4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjY0Ij7wn5SDPC90ZXh0Pjwvc3ZnPg==">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{background:#0A0F1E;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;min-height:100vh;overscroll-behavior:none}
+#root{max-width:430px;margin:0 auto;padding-bottom:80px;min-height:100vh}
+.safe{padding-top:env(safe-area-inset-top,44px)}
+.safebot{padding-bottom:env(safe-area-inset-bottom,20px)}
+input{background:#1A2235;border:1px solid #1E2D4F;border-radius:9px;padding:10px 12px;color:#F1F5F9;font-size:15px;font-family:inherit;outline:none;width:100%;-webkit-appearance:none;appearance:none}
+input[type=number]{-moz-appearance:textfield}
+input:focus{border-color:#3B82F6}
+.hidden{display:none!important}
+/* Header */
+.header{background:linear-gradient(160deg,#0F1E3D,#1A2D5A);padding:0 18px 20px}
+.header-top{padding-top:8px;font-size:11px;color:#64748B;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.header-amount{font-size:34px;font-weight:800;letter-spacing:-1px}
+.header-sub{font-size:13px;color:#64748B;margin-top:2px}
+.chips{display:flex;gap:8px;margin-top:14px}
+.chip{flex:1;background:rgba(255,255,255,.07);border-radius:10px;padding:8px}
+.chip-label{font-size:10px;color:#64748B;margin-bottom:3px}
+.chip-val{font-size:13px;font-weight:700}
+/* Tabs */
+.tab-content{padding:0 14px}
+.section-title{font-size:11px;color:#64748B;letter-spacing:1px;text-transform:uppercase;margin:16px 0 10px}
+/* Week card */
+.week-card{background:#111827;border-radius:14px;margin-bottom:10px;overflow:hidden;border:1px solid #1E2D4F}
+.week-row{display:flex;align-items:center;padding:13px 14px;cursor:pointer;user-select:none}
+.week-info{flex:1;margin-left:12px}
+.week-name{font-weight:700;font-size:15px}
+.week-amounts{font-size:12px;color:#64748B;margin-top:2px}
+.week-over{color:#EF4444;margin-left:6px}
+.week-bar-bg{margin-top:7px;height:4px;border-radius:2px;background:#1E2D4F;overflow:hidden}
+.week-bar{height:100%;border-radius:2px;transition:width .4s}
+.btn-add{background:#3B82F6;border:none;color:#fff;border-radius:8px;width:34px;height:34px;font-size:22px;margin-left:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+/* Expense list */
+.exp-list{border-top:1px solid #1E2D4F;padding:8px 14px 12px}
+.exp-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1E2D4F}
+.exp-name{font-size:13px}
+.exp-note{font-size:11px;color:#64748B}
+.exp-right{display:flex;align-items:center;gap:8px}
+.exp-amount{font-size:14px;font-weight:600;color:#F59E0B}
+.btn-del{background:none;border:none;color:#64748B;font-size:20px;cursor:pointer;line-height:1;padding:0 4px}
+.exp-total{display:flex;justify-content:flex-end;margin-top:8px;font-size:13px;font-weight:700}
+.exp-empty{color:#64748B;font-size:13px;text-align:center;padding:12px 0}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;z-index:200}
+.modal-box{background:#111827;border-radius:20px 20px 0 0;width:100%;padding:24px 20px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field-label{font-size:11px;color:#64748B;margin-bottom:5px;letter-spacing:.5px}
+.modal-btns{display:flex;gap:10px;margin-top:4px}
+.btn-cancel{flex:1;padding:13px;border-radius:12px;background:#1A2235;border:1px solid #1E2D4F;color:#F1F5F9;font-size:15px;font-family:inherit;cursor:pointer}
+.btn-confirm{flex:2;padding:13px;border-radius:12px;background:#3B82F6;border:none;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity .2s}
+/* Config */
+.config-wrap{padding:0 14px}
+.config-title{font-size:18px;font-weight:800;margin-bottom:4px}
+.config-sub{font-size:13px;color:#64748B;margin-bottom:18px}
+.sec-head{font-size:11px;color:#3B82F6;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.sec-box{background:#111827;border-radius:14px;padding:12px 12px 8px;border:1px solid #1E2D4F;margin-bottom:18px}
+.item-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.item-row input:first-child{flex:2}
+.item-row input:nth-child(2){flex:1}
+.btn-rem{background:none;border:none;color:#64748B;font-size:22px;cursor:pointer;padding:0 4px;line-height:1}
+.btn-addrow{background:none;border:1px dashed #1E2D4F;color:#64748B;border-radius:8px;width:100%;padding:8px;font-size:13px;font-family:inherit;cursor:pointer;margin-top:2px}
+.summary-box{background:#1A2235;border-radius:14px;padding:16px;border:1px solid #1E2D4F;margin-bottom:16px}
+.sum-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.sum-label{font-size:13px;color:#64748B}
+.sum-val{font-size:13px;font-weight:500}
+.sum-divider{border:none;border-top:1px solid #1E2D4F;margin:10px 0}
+.btn-save{width:100%;padding:15px;border-radius:14px;background:#3B82F6;border:none;color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .3s;margin-bottom:10px}
+.btn-save.saved{background:#22C55E}
+.save-warn{font-size:11px;color:#64748B;text-align:center;margin-bottom:24px}
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#111827;border-top:1px solid #1E2D4F;display:flex}
+.nav-btn{flex:1;background:none;border:none;color:#64748B;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));font-family:inherit;cursor:pointer}
+.nav-btn.active{color:#3B82F6}
+.nav-icon{font-size:24px}
+.nav-label{font-size:11px;font-weight:400}
+.nav-btn.active .nav-label{font-weight:700}
+/* params row */
+.params-row{display:flex;gap:10px}
+.params-row .field:first-child{flex:2}
+.params-row .field:last-child{flex:1}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────────
+const DEFAULT_CONFIG = {
+  month: "Juin 2026", weeksInMonth: 5,
+  charges: [
+    {id:1,name:"Crédit",amount:475},{id:2,name:"EDF",amount:122},
+    {id:3,name:"Parking",amount:77},{id:4,name:"Copro",amount:71},
+    {id:5,name:"Tel/internet",amount:75},{id:6,name:"Eau",amount:52},
+    {id:7,name:"Sport",amount:30},{id:8,name:"Amazon",amount:10},
+    {id:9,name:"Claude & GPT",amount:45},{id:10,name:"Blissim",amount:18},
+    {id:11,name:"iCloud",amount:1},{id:12,name:"Courses",amount:300}
+  ],
+  income: [
+    {id:1,name:"Salaire fixe",amount:2450},{id:2,name:"Commission",amount:560},
+    {id:3,name:"Bibou",amount:250},{id:4,name:"Épargne directe",amount:-500}
+  ]
+};
+
+function loadData(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}}
+function saveData(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+function emptyWeeks(n){return Array.from({length:n},(_,i)=>({id:i+1,label:`Semaine ${i+1}`,expenses:[]}))}
+function fmt(n){return Number(n||0).toLocaleString("fr-FR")}
+function pct(u,t){return t?Math.min(100,Math.round(u/t*100)):0}
+function colP(p){return p>=90?"#EF4444":p>=70?"#F59E0B":"#22C55E"}
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function genId(){return Date.now()+Math.random()}
+
+// ── State ─────────────────────────────────────────────────────────
+let state = {
+  tab: "home",
+  config: loadData("bc") || DEFAULT_CONFIG,
+  weeks: loadData("bw") || emptyWeeks((loadData("bc")||DEFAULT_CONFIG).weeksInMonth),
+  modal: null,       // {weekId}
+  openWeekId: null,
+  configLocal: null,
+  savedFlash: false
+};
+
+function persist(){
+  saveData("bc", state.config);
+  saveData("bw", state.weeks);
+}
+
+// ── SVG Ring ──────────────────────────────────────────────────────
+function makeSVGRing(p, size=52){
+  const r=(size-8)/2, c=2*Math.PI*r, d=(p/100)*c, col=colP(p);
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("width",size);svg.setAttribute("height",size);
+  svg.style.transform="rotate(-90deg)";svg.style.flexShrink="0";
+  const bg=document.createElementNS(ns,"circle");
+  bg.setAttribute("cx",size/2);bg.setAttribute("cy",size/2);bg.setAttribute("r",r);
+  bg.setAttribute("fill","none");bg.setAttribute("stroke","#1E2D4F");bg.setAttribute("stroke-width","4");
+  const arc=document.createElementNS(ns,"circle");
+  arc.setAttribute("cx",size/2);arc.setAttribute("cy",size/2);arc.setAttribute("r",r);
+  arc.setAttribute("fill","none");arc.setAttribute("stroke",col);arc.setAttribute("stroke-width","4");
+  arc.setAttribute("stroke-dasharray",`${d} ${c}`);arc.setAttribute("stroke-linecap","round");
+  const txt=document.createElementNS(ns,"text");
+  txt.setAttribute("x",size/2);txt.setAttribute("y",size/2);
+  txt.setAttribute("text-anchor","middle");txt.setAttribute("dominant-baseline","central");
+  txt.setAttribute("fill",col);txt.setAttribute("font-size","10");txt.setAttribute("font-weight","700");
+  txt.style.transform=`rotate(90deg)`;txt.style.transformOrigin=`${size/2}px ${size/2}px`;
+  txt.textContent=p+"%";
+  svg.appendChild(bg);svg.appendChild(arc);svg.appendChild(txt);
+  return svg;
+}
+
+// ── Render ────────────────────────────────────────────────────────
+function render(){
+  const root=document.getElementById("root");
+  root.innerHTML="";
+  root.appendChild(renderMain());
+  root.appendChild(renderBottomNav());
+  if(state.modal) root.appendChild(renderModal());
+}
+
+function renderMain(){
+  const wrap=el("div","");
+  if(state.tab==="home") wrap.appendChild(renderHome());
+  else wrap.appendChild(renderConfig());
+  return wrap;
+}
+
+// ── HOME ──────────────────────────────────────────────────────────
+function renderHome(){
+  const cfg=state.config;
+  const tC=cfg.charges.reduce((s,c)=>s+Number(c.amount||0),0);
+  const tI=cfg.income.reduce((s,c)=>s+Number(c.amount||0),0);
+  const dispo=tI-tC;
+  const env=Math.round(dispo/(cfg.weeksInMonth||5));
+  const tSpent=state.weeks.reduce((s,w)=>s+w.expenses.reduce((a,e)=>a+Number(e.amount||0),0),0);
+  const remaining=dispo-tSpent;
+
+  const div=el("div","");
+
+  // Header
+  const hdr=el("div","header safe");
+  hdr.innerHTML=`
+    <div class="header-top">${cfg.month}</div>
+    <div class="header-amount">${fmt(dispo)} €</div>
+    <div class="header-sub">disponible ce mois</div>
+    <div class="chips">
+      <div class="chip"><div class="chip-label">Enveloppe/sem.</div><div class="chip-val" style="color:#3B82F6">${fmt(env)} €</div></div>
+      <div class="chip"><div class="chip-label">Dépensé</div><div class="chip-val" style="color:#F59E0B">${fmt(tSpent)} €</div></div>
+      <div class="chip"><div class="chip-label">Restant</div><div class="chip-val" style="color:${remaining<0?"#EF4444":"#22C55E"}">${fmt(remaining)} €</div></div>
+    </div>`;
+  div.appendChild(hdr);
+
+  // Weeks
+  const tab=el("div","tab-content");
+  tab.innerHTML=`<div class="section-title">Semaines</div>`;
+  state.weeks.forEach(w=>{
+    tab.appendChild(renderWeekCard(w, env));
+  });
+  div.appendChild(tab);
+  return div;
+}
+
+function renderWeekCard(week, env){
+  const used=week.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+  const p=pct(used,env);
+  const col=colP(p);
+  const over=used>env;
+  const isOpen=state.openWeekId===week.id;
+
+  const card=el("div","week-card");
+
+  // Row
+  const row=el("div","week-row");
+  row.appendChild(makeSVGRing(p));
+
+  const info=el("div","week-info");
+  info.innerHTML=`
+    <div class="week-name">${week.label}</div>
+    <div class="week-amounts">${fmt(used)} € / ${fmt(env)} €
+      ${over?`<span class="week-over">+${fmt(used-env)} €</span>`:""}
+    </div>
+    <div class="week-bar-bg"><div class="week-bar" style="width:${p}%;background:${col}"></div></div>`;
+  row.appendChild(info);
+
+  const addBtn=el("button","btn-add","＋");
+  addBtn.addEventListener("click",e=>{
+    e.stopPropagation();
+    state.modal={weekId:week.id};
+    render();
+  });
+  row.appendChild(addBtn);
+
+  row.addEventListener("click",()=>{
+    state.openWeekId = isOpen ? null : week.id;
+    render();
+  });
+  card.appendChild(row);
+
+  // Expanded list
+  if(isOpen){
+    const list=el("div","exp-list");
+    if(week.expenses.length===0){
+      list.innerHTML=`<div class="exp-empty">Aucune dépense — tape ＋ pour ajouter</div>`;
+    } else {
+      week.expenses.forEach(exp=>{
+        const row=el("div","exp-row");
+        row.innerHTML=`
+          <div>
+            <div class="exp-name">${exp.name}</div>
+            ${exp.note?`<div class="exp-note">${exp.note}</div>`:""}
+          </div>
+          <div class="exp-right">
+            <span class="exp-amount">−${fmt(exp.amount)} €</span>
+            <button class="btn-del" data-id="${exp.id}" data-week="${week.id}">×</button>
+          </div>`;
+        list.appendChild(row);
+      });
+      const tot=el("div","exp-total");
+      tot.innerHTML=`<span style="color:${col}">Total : ${fmt(used)} €</span>`;
+      list.appendChild(tot);
+    }
+    card.appendChild(list);
+  }
+
+  return card;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────
+function renderModal(){
+  const weekId=state.modal.weekId;
+  const week=state.weeks.find(w=>w.id===weekId);
+
+  const overlay=el("div","modal-overlay");
+  const box=el("div","modal-box");
+  box.innerHTML=`
+    <div class="modal-title">Ajouter — ${week.label}</div>
+    <div class="field"><div class="field-label">LIBELLÉ</div>
+      <input id="m-name" type="text" placeholder="Restaurant, Carburant…" autocomplete="off"></div>
+    <div class="field"><div class="field-label">MONTANT (€)</div>
+      <input id="m-amount" type="number" placeholder="0" inputmode="decimal"></div>
+    <div class="field"><div class="field-label">NOTE (optionnel)</div>
+      <input id="m-note" type="text" placeholder="" autocomplete="off"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="m-cancel">Annuler</button>
+      <button class="btn-confirm" id="m-confirm">Ajouter</button>
+    </div>`;
+  overlay.appendChild(box);
+
+  overlay.addEventListener("click",e=>{
+    if(e.target===overlay){state.modal=null;render();}
+  });
+  box.querySelector("#m-cancel").addEventListener("click",()=>{state.modal=null;render();});
+  box.querySelector("#m-confirm").addEventListener("click",()=>{
+    const name=box.querySelector("#m-name").value.trim();
+    const amount=parseFloat(box.querySelector("#m-amount").value);
+    const note=box.querySelector("#m-note").value.trim();
+    if(!name||!amount) return;
+    state.weeks=state.weeks.map(w=>w.id===weekId
+      ?{...w,expenses:[...w.expenses,{id:genId(),name,amount,note}]}:w);
+    persist();
+    state.modal=null;
+    render();
+  });
+
+  // Focus first input
+  setTimeout(()=>box.querySelector("#m-name").focus(),100);
+  return overlay;
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────
+function renderConfig(){
+  if(!state.configLocal) state.configLocal=JSON.parse(JSON.stringify(state.config));
+  const loc=state.configLocal;
+
+  const tC=loc.charges.reduce((s,c)=>s+Number(c.amount||0),0);
+  const tI=loc.income.reduce((s,c)=>s+Number(c.amount||0),0);
+  const dispo=tI-tC;
+  const env=Math.round(dispo/(loc.weeksInMonth||5));
+
+  const wrap=el("div","config-wrap safe");
+  wrap.innerHTML=`
+    <div class="config-title" style="padding-top:8px">Configuration</div>
+    <div class="config-sub">Charges et revenus du mois.</div>`;
+
+  // Params
+  const psec=el("div","");
+  psec.innerHTML=`<div class="sec-head">Paramètres</div>`;
+  const pbox=el("div","sec-box");
+  pbox.innerHTML=`
+    <div class="params-row">
+      <div class="field"><div class="field-label">MOIS</div>
+        <input id="cfg-month" type="text" value="${loc.month}"></div>
+      <div class="field"><div class="field-label">SEMAINES</div>
+        <input id="cfg-weeks" type="number" value="${loc.weeksInMonth}" min="4" max="6" inputmode="numeric"></div>
+    </div>`;
+  psec.appendChild(pbox);
+  wrap.appendChild(psec);
+
+  // Charges
+  wrap.appendChild(makeSection("Charges — "+fmt(tC)+" €","charges",loc.charges));
+  // Income
+  wrap.appendChild(makeSection("Revenus — "+fmt(tI)+" €","income",loc.income));
+
+  // Summary
+  const sumbox=el("div","summary-box");
+  sumbox.innerHTML=`
+    <div class="sum-row"><span class="sum-label">Total charges</span><span class="sum-val" style="color:#F59E0B">− ${fmt(tC)} €</span></div>
+    <div class="sum-row"><span class="sum-label">Total revenus</span><span class="sum-val" style="color:#22C55E">+ ${fmt(tI)} €</span></div>
+    <hr class="sum-divider">
+    <div class="sum-row"><span class="sum-label">Disponible</span><span class="sum-val" style="color:${dispo<0?"#EF4444":"#fff"};font-weight:700">${fmt(dispo)} €</span></div>
+    <div class="sum-row"><span class="sum-label">Enveloppe / sem. (×${loc.weeksInMonth})</span><span class="sum-val" style="color:#3B82F6;font-weight:700">${fmt(env)} €</span></div>`;
+  wrap.appendChild(sumbox);
+
+  // Save btn
+  const saveBtn=el("button","btn-save"+(state.savedFlash?" saved":""),state.savedFlash?"✓ Sauvegardé !":"Sauvegarder le mois");
+  saveBtn.id="cfg-save";
+  wrap.appendChild(saveBtn);
+  wrap.appendChild(el("div","save-warn","⚠ Réinitialise les dépenses hebdo du mois"));
+
+  // Events — bind after DOM insert via delegation on wrap
+  wrap.addEventListener("input",e=>{
+    const t=e.target;
+    if(t.id==="cfg-month") state.configLocal.month=t.value;
+    if(t.id==="cfg-weeks") state.configLocal.weeksInMonth=parseInt(t.value)||4;
+    if(t.dataset.sec && t.dataset.id && t.dataset.field){
+      const sec=t.dataset.sec, id=Number(t.dataset.id), field=t.dataset.field;
+      state.configLocal[sec]=state.configLocal[sec].map(x=>{
+        if(x.id!==id) return x;
+        let v=t.value;
+        if(field==="amount") v=parseFloat(v)||0;
+        return {...x,[field]:v};
+      });
+    }
+    // Re-render only summary numbers — simpler: full re-render
+    render();
+  });
+
+  wrap.addEventListener("click",e=>{
+    const t=e.target;
+    if(t.classList.contains("btn-rem")){
+      const sec=t.dataset.sec, id=Number(t.dataset.id);
+      state.configLocal[sec]=state.configLocal[sec].filter(x=>x.id!==id);
+      render(); return;
+    }
+    if(t.classList.contains("btn-addrow")){
+      const sec=t.dataset.sec;
+      state.configLocal[sec].push({id:genId(),name:"",amount:0});
+      render(); return;
+    }
+    if(t.id==="cfg-save"){
+      state.config=JSON.parse(JSON.stringify(state.configLocal));
+      state.weeks=emptyWeeks(state.config.weeksInMonth);
+      state.configLocal=null;
+      state.savedFlash=true;
+      persist();
+      render();
+      setTimeout(()=>{state.savedFlash=false;},2000);
+    }
+  });
+
+  return wrap;
+}
+
+function makeSection(title, sec, items){
+  const wrap=el("div","");
+  wrap.innerHTML=`<div class="sec-head">${title}</div>`;
+  const box=el("div","sec-box");
+  items.forEach(item=>{
+    const row=el("div","item-row");
+    row.innerHTML=`
+      <input type="text" placeholder="Libellé" value="${item.name||""}" data-sec="${sec}" data-id="${item.id}" data-field="name">
+      <input type="number" placeholder="0" value="${Math.abs(item.amount||0)}" inputmode="decimal" data-sec="${sec}" data-id="${item.id}" data-field="amount">
+      <button class="btn-rem" data-sec="${sec}" data-id="${item.id}">×</button>`;
+    box.appendChild(row);
+  });
+  const addBtn=el("button","btn-addrow");
+  addBtn.dataset.sec=sec;
+  addBtn.textContent="+ Ajouter une ligne";
+  box.appendChild(addBtn);
+  wrap.appendChild(box);
+  return wrap;
+}
+
+// ── BOTTOM NAV ────────────────────────────────────────────────────
+function renderBottomNav(){
+  const nav=el("div","bottom-nav safebot");
+  [
+    {id:"home",icon:"📊",label:"Semaines"},
+    {id:"config",icon:"⚙️",label:"Config"}
+  ].forEach(item=>{
+    const btn=el("button","nav-btn"+(state.tab===item.id?" active":""));
+    btn.innerHTML=`<span class="nav-icon">${item.icon}</span><span class="nav-label">${item.label}</span>`;
+    btn.addEventListener("click",()=>{
+      state.tab=item.id;
+      if(item.id==="config") state.configLocal=null;
+      render();
+    });
+    nav.appendChild(btn);
+  });
+  return nav;
+}
+
+// ── Event delegation for home tab ────────────────────────────────
+document.addEventListener("click",e=>{
+  const delBtn=e.target.closest(".btn-del");
+  if(delBtn){
+    const eid=Number(delBtn.dataset.id);
+    const wid=Number(delBtn.dataset.week);
+    state.weeks=state.weeks.map(w=>w.id===wid
+      ?{...w,expenses:w.expenses.filter(ex=>ex.id!==eid)}:w);
+    persist();
+    render();
+  }
+});
+
+// ── Init ──────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
